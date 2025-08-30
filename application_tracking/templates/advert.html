@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job_advert.title }} - Détails de l'offre{% endblock %}
+
+{% block content %}
+
+{% include 'header.html' %}
+<section class="detail-page">
+  <div class="detail-container">
+    <div class="job-detail">
+      <h2>{{ job_advert.title }}</h2>
+      
+      <div class="job-meta">
+        <div class="job-meta-item">
+          <strong>Entreprise</strong>
+          <p>{{ job_advert.company_name }}</p>
+        </div>
+        <div class="job-meta-item">
+          <strong>Type de contrat</strong>
+          <p>{{ job_advert.job_type }}</p>
+        </div>
+        <div class="job-meta-item">
+          <strong>Localisation</strong>
+          <p>{{ job_advert.location }}</p>
+        </div>
+        <div class="job-meta-item">
+          <strong>Expérience requise</strong>
+          <p>{{ job_advert.experience_level }}</p>
+        </div>
+      </div>
+
+      <div class="job-meta">
+        <div class="job-meta-item skills-item">
+          <strong>Compétences requises</strong>
+          <p>{{ job_advert.skills }}</p>
+        </div>
+      </div>
+
+      <div class="job-meta description-section">
+        <div class="job-meta-item description-item">
+          <strong>Description du poste</strong>
+          <p>{{ job_advert.description }}</p>
+        </div>
+      </div>
+
+      <div class="job-meta">
+        <div class="job-meta-item">
+          <strong>Date limite de candidature</strong>
+          <p>{{ job_advert.deadline }}</p>
+        </div>
+        <div class="job-meta-item">
+          <strong>Date de publication</strong>
+          <p>{{ job_advert.created_at | timesince }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="application-form">
+      <h3>Postuler à cette offre</h3>
+      <form action="{% url 'apply_for_job' job_advert.id %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ application_form.as_p }}
+        <button type="submit" class="btn">Envoyer ma candidature</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

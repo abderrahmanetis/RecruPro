@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    {% include 'header.html' %}
+    <div class="container py-5">
+        <h1 class="mb-4">Détail de la candidature</h1>
+        <ul class="list-group">
+            <li class="list-group-item"><strong>Offre :</strong> {{ application.job_advert.title }}</li>
+            <li class="list-group-item"><strong>Entreprise :</strong> {{ application.job_advert.company_name }}</li>
+            <li class="list-group-item"><strong>Date de candidature :</strong> {{ application.created_at|date:"d/m/Y H:i" }}</li>
+            <li class="list-group-item">
+                <strong>Statut :</strong>
+                <span class="badge
+                    {% if application.status == 'APPLIED' %}bg-warning
+                    {% elif application.status == 'ACCEPTED' %}bg-success
+                    {% elif application.status == 'REJECTED' %}bg-danger
+                    {% elif application.status == 'INTERVIEW' %}bg-info
+                    {% endif %}">
+                    {{ application.get_status_display|default:application.status }}
+                </span>
+            </li>
+            <li class="list-group-item"><strong>Nom :</strong> {{ application.name }}</li>
+            <li class="list-group-item"><strong>Email :</strong> {{ application.email }}</li>
+            <!-- Ajoute d'autres champs si besoin -->
+        </ul>
+        <a href="{% url 'my_applications' %}" class="btn btn-secondary mt-4">Retour à mes candidatures</a>
+    </div>
+{% endblock %} 

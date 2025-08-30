@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %} {{ job_advert.title }} - Détails de l'offre {% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'applications.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{% include 'header.html' %}
+
+<div class="container">
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Portfolio</th>
+                    <th scope="col">CV</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Voir l'offre</th>
+                    <th scope="col">Date de candidature</th>
+                    <th scope="col">Prendre une décision</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for application in applications %}
+                    <tr>
+                        <td>{{ application.name }}</td>
+                        <td>{{ application.email }}</td>
+                        <td>
+                            <a href="{{ application.portfolio_url }}" target="_blank" class="portfolio-link">
+                                <i class="fas fa-external-link-alt"></i>
+                                Voir Portfolio
+                            </a>
+                        </td>
+                        <td>
+                            <a href="{{ application.cv.url }}" target="_blank" class="file-link">
+                                <i class="fas fa-file-download"></i>
+                                Télécharger CV
+                            </a>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ application.status|lower }}">
+                                {{ application.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'job_advert' application.job_advert.id %}" target="_blank" class="view-link">
+                                <i class="fas fa-eye"></i>
+                                Voir
+                            </a>
+                        </td>
+                        <td>{{ application.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <form method="post" action="{% url 'decide' application.id %}" class="status-form">
+                                {% csrf_token %}
+                                <select name="status" class="status-select" {% if application.status != 'APPLIED' %}disabled{% endif %}>
+                                    <option value="APPLIED" {% if application.status == 'APPLIED' %}selected{% endif %}>CANDIDATURE</option>
+                                    <option value="REJECTED" {% if application.status == 'REJECTED' %}selected{% endif %}>REFUSÉ</option>
+                                    <option value="INTERVIEW" {% if application.status == 'INTERVIEW' %}selected{% endif %}>ENTRETIEN</option>
+                                </select>
+                                <button type="submit" class="decide-btn" {% if application.status != 'APPLIED' %}disabled{% endif %}>
+                                    <i class="fas fa-check-circle"></i>
+                                    Décider
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i class="fas fa-inbox fa-2x mb-3"></i>
+                            <p>Aucune candidature trouvée pour ce poste.</p>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<section class="container">
+    <div class="pagination d-flex justify-content-center">
+        <div class="step-links">
+            {% if applications.has_previous %}
+                <a class="pagination-link" href="?page={{ applications.previous_page_number }}">« Précédent</a>
+            {% else %}
+                <span class="pagination-disabled">« Précédent</span>
+            {% endif %}
+
+            <span class="pagination-current mx-3">
+                Page {{ applications.number }} sur {{ applications.paginator.num_pages }}
+            </span>
+
+            {% if applications.has_next %}
+                <a class="pagination-link" href="?page={{ applications.next_page_number }}">Suivant »</a>
+            {% else %}
+                <span class="pagination-disabled">Suivant »</span>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

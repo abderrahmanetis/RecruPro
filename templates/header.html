@@ -1,0 +1,520 @@
+{% load static %}
+<section class="homepage-header">
+  <nav class="navbar navbar-expand-lg w-100 position-absolute top-0 start-0 px-4 py-3">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center" href="/" title="Retour à l'accueil">
+        <!-- <img src="{% static 'logo.png' %}" alt="Logo RecruPro" class="logo me-2"> -->
+        <span class="text-white fw-bold">RecruPro</span>
+      </a>
+      
+      
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav align-items-center gap-3">
+          {% if user.is_authenticated %}
+            {% if user.is_staff or user.is_superuser %}
+              <li class="nav-item">
+                <a class="btn btn-light px-3" href="{% url 'create_advert' %}">
+                  <i class="fas fa-plus-circle me-2"></i>Créer une annonce
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="btn btn-light px-3" href="{% url 'my_jobs' %}">
+                  <i class="fas fa-briefcase me-2"></i>Mes offres
+                </a>
+              </li>
+            {% endif %}
+            
+            {% if user.user_type == 'CANDIDATE' %}
+              <li class="nav-item">
+                <a class="btn btn-light px-3" href="{% url 'my_applications' %}">
+                  <i class="fas fa-list me-2"></i>Mes Candidatures
+                </a>
+              </li>
+            {% endif %}
+            
+            <li class="nav-item">
+              <form method="POST" action="{% url 'logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger px-3 me-2" style="display: flex; align-items: center;">
+                  <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                </button>
+              </form>
+            </li>
+            
+            <li class="nav-item dropdown">
+              <button class="profile-picture-btn" 
+                      type="button" 
+                      id="profileDropdown" 
+                      data-bs-toggle="dropdown" 
+                      aria-expanded="false">
+                      <div class="profile-avatar">
+                        {% if user.profile_image and user.profile_image.url %}
+                          <img src="{{ user.profile_image.url }}" alt="Photo de profil" class="profile-img">
+                        {% else %}
+                          <img src="{% static 'logo.png' %}" alt="Photo de profil" class="profile-img">
+                        {% endif %}
+                      </div>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="profileDropdown">
+                <li class="px-3 py-2">
+                  <p class="mb-1"><strong class="text-primary">Email :</strong> {{ user.email }}</p>
+                  <p class="mb-1"><strong class="text-primary">Type :</strong> {% if user.email == 'elyasse.admin@gmail.com' %}Recruteur{% else %}{{ user.user_type }}{% endif %}</p>
+                  <p class="mb-1"><strong class="text-primary">Membre depuis :</strong> {{ user.created_at|date:"d/m/Y" }}</p>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+              </ul>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="btn btn-light px-3 me-2" href="{% url 'login' %}">
+                <i class="fas fa-sign-in-alt me-2"></i>Connexion
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="btn btn-light px-3" href="{% url 'register' %}">
+                <i class="fas fa-user-plus me-2"></i>Inscription
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+              aria-controls="navbarNav" aria-expanded="false" aria-label="Basculer la navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+  </nav>
+
+  {% if show_header_content %}
+  <div class="header-content">
+    <h1>Trouvez l'emploi de vos rêves</h1>
+    <p class="lead">La façon rapide de recruter, la manière intelligente de trouver des offres.</p>
+    <div class="d-flex justify-content-center">
+      {% include 'alerts.html' %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<style>
+.homepage-header {
+    position: relative;
+    color: white;
+    padding: 4rem 1rem;
+    text-align: center;
+    background: linear-gradient(135deg, #1a237e 0%, #1f55a4 100%);
+    overflow: hidden;
+    min-height: 350px;
+}
+
+.logo {
+    height: 200px;
+    width: auto;
+    filter: brightness(0) invert(1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    z-index: 3000;
+}
+
+.logo::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px;  /* Zone centrale de 100px */
+    height: 100px; /* Zone centrale de 100px */
+    z-index: -1;
+}
+
+.logo:hover::before {
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+}
+
+.logo:hover {
+    transform: scale(1.05);
+    filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+}
+
+.navbar {
+    padding: 1.2rem 2rem;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    padding: 0;
+    transition: opacity 0.3s ease;
+    position: relative;
+}
+
+.navbar-brand:hover {
+    opacity: 0.9;
+}
+
+.header-content {
+    position: relative;
+    z-index: 2;
+    margin-top: 2rem;
+}
+
+.homepage-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 150%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% -50%, rgba(255, 255, 255, 0.15) 0%, transparent 50%);
+    z-index: 1;
+}
+
+.homepage-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='rgba(255,255,255,0.05)' fill-rule='evenodd'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    z-index: 1;
+}
+
+.homepage-header > * {
+    position: relative;
+    z-index: 2;
+}
+
+.homepage-header-buttons {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 3;
+}
+
+.homepage-header-buttons .btn {
+    transition: all 0.3s ease;
+    border: none;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.homepage-header-buttons .btn-light {
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #2c3e50;
+}
+
+.homepage-header-buttons .btn-light:hover {
+    background-color: white;
+    color: #1a73e8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.homepage-header-buttons .rounded-circle {
+    width: 45px;
+    height: 45px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.homepage-header-buttons .rounded-circle:hover {
+    background-color: #1a73e8;
+    color: white;
+}
+
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+}
+
+.dropdown-item {
+    border-radius: 0.3rem;
+    padding: 0.5rem 1rem;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+.dropdown-item.text-danger {
+    color: #dc3545 !important;
+    transition: all 0.3s ease;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0.7rem 1.2rem !important;
+    text-decoration: none !important;
+    width: 100% !important;
+    background: none !important;
+    border: none !important;
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+.dropdown-item.text-danger:hover {
+    background-color: #dc3545 !important;
+    color: white !important;
+    transform: translateX(5px);
+    text-decoration: none !important;
+}
+
+.dropdown-item.text-danger:active {
+    transform: translateX(5px) scale(0.98);
+}
+
+.dropdown-item.text-danger i {
+    transition: transform 0.3s ease;
+    margin-right: 0.5rem !important;
+}
+
+.dropdown-item.text-danger:hover i {
+    transform: translateX(3px);
+}
+
+/* Style pour le formulaire de déconnexion */
+form[action*="logout"] {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+form[action*="logout"] button {
+    width: 100%;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+}
+
+h1 {
+    font-size: 2.5rem;
+    font-weight: 600;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.lead {
+    font-size: 1.25rem;
+    font-weight: 400;
+    opacity: 0.9;
+}
+
+/* Styles de la barre de navigation */
+.navbar-toggler {
+    border: none;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    background-color: #9EC6F3;
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+}
+
+.navbar-toggler:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 0.9)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.nav-item {
+    margin: 0 0.5rem;
+}
+
+/* Style des boutons */
+.btn {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-light {
+    background: #9EC6F3;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    color: white;
+}
+
+.btn-light:hover {
+    background: #7DB0F0;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Bouton profil */
+.btn.rounded-circle {
+    background: #9EC6F3;
+    color: white;
+    width: 45px !important;
+    height: 45px !important;
+    padding: 0;
+    margin-left: 1rem;
+}
+
+.btn.rounded-circle:hover {
+    background: #7DB0F0;
+}
+
+/* Ajustement de la barre de navigation */
+.navbar-nav {
+    align-items: center;
+}
+
+/* Style spécifique pour les boutons d'action */
+.nav-item .btn-light.px-3 {
+    min-width: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 45px;
+}
+
+/* Ajustements responsifs */
+@media (max-width: 991.98px) {
+    .navbar {
+        padding: 1rem;
+    }
+
+    .navbar-collapse {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-top: 1rem;
+    }
+    
+    .nav-item {
+        margin: 0.7rem 0;
+        width: 100%;
+    }
+
+    .nav-item .btn {
+        width: 100%;
+        justify-content: center;
+        margin: 0.5rem 0;
+    }
+
+    .btn.rounded-circle {
+        margin: 0.5rem auto;
+    }
+
+    /* Ajustement spécifique pour le bouton de déconnexion */
+    .nav-item form {
+        width: 100%;
+    }
+
+    .nav-item form .btn {
+        width: 100%;
+        margin: 0.5rem 0;
+    }
+
+    /* Ajustement pour le bouton de profil */
+    .profile-picture-btn {
+        margin: 0.5rem auto;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .profile-avatar {
+        width: 45px;
+        height: 45px;
+    }
+}
+
+/* Correction pour le menu déroulant sur mobile */
+@media (max-width: 991.98px) {
+    .dropdown-menu {
+        position: static !important;
+        transform: none !important;
+        width: 100%;
+        margin-top: 0.5rem;
+        border: none;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .dropdown-item {
+        color: white;
+        padding: 0.8rem 1.2rem;
+    }
+
+    .dropdown-item:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+}
+
+/* Style de la photo de profil */
+.profile-picture-btn {
+    width: 45px;
+    height: 45px;
+    padding: 0;
+    border: none;
+    background: none;
+    position: relative;
+    cursor: pointer;
+}
+
+.profile-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #9EC6F3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.profile-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.3s ease;
+}
+
+.profile-picture-btn:hover .profile-img {
+    transform: scale(1.1);
+}
+
+.profile-picture-btn:hover .profile-avatar {
+    border-color: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.profile-picture-btn:focus {
+    outline: none;
+}
+
+.profile-picture-btn:focus .profile-avatar {
+    border-color: white;
+    box-shadow: 0 0 0 4px rgba(158, 198, 243, 0.3);
+}
+
+@media (max-width: 991.98px) {
+    .profile-picture-btn {
+        margin: 0.5rem auto;
+    }
+}
+</style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">

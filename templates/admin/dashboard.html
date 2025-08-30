@@ -1,0 +1,113 @@
+{% extends "admin/base_site.html" %} {% load static %} {% block extrahead %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %} {% block content %}
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Statistiques des offres d'emploi</h3>
+      </div>
+      <div class="card-body">
+        <canvas id="jobStatsChart" style="width:600px !important; height:400px !important;"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Statistiques des candidatures</h3>
+      </div>
+      <div class="card-body">
+        <canvas id="applicationStatsChart" style="width:600px !important; height:400px !important;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Graphique des offres d'emploi
+    const jobCtx = document.getElementById("jobStatsChart").getContext("2d");
+    new Chart(jobCtx, {
+      type: "bar",
+      data: {
+        labels: ["Offres actives", "Offres expirées", "Offres en attente"],
+        datasets: [
+          {
+            label: "Nombre d'offres",
+            data: [
+              parseInt("{{ active_jobs }}"),
+              parseInt("{{ expired_jobs }}"),
+              parseInt("{{ pending_jobs }}"),
+            ],
+            backgroundColor: [
+              "rgba(75, 192, 192, 0.2)",
+              "rgba(255, 99, 132, 0.2)",
+              "rgba(255, 206, 86, 0.2)",
+            ],
+            borderColor: [
+              "rgba(75, 192, 192, 1)",
+              "rgba(255, 99, 132, 1)",
+              "rgba(255, 206, 86, 1)",
+            ],
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+          },
+        },
+      },
+    });
+
+    // Graphique des candidatures
+    const appCtx = document
+      .getElementById("applicationStatsChart")
+      .getContext("2d");
+    new Chart(appCtx, {
+      type: "bar", // Remplace "line" par "bar"
+      data: {
+        labels: ["APPLIED", "REJECTED", "INTERVIEW"],
+        datasets: [
+          {
+            label: "Candidatures",
+            data: [
+              parseInt("{{ applied_count|default:0 }}"),
+              parseInt("{{ rejected_count|default:0 }}"),
+              parseInt("{{ interview_count|default:0 }}"),
+            ],
+            backgroundColor: [
+              "rgba(54, 162, 235, 0.2)",
+              "rgba(255, 99, 132, 0.2)",
+              "rgba(255, 206, 86, 0.2)",
+            ],
+            borderColor: [
+              "rgba(54, 162, 235, 1)",
+              "rgba(255, 99, 132, 1)",
+              "rgba(255, 206, 86, 1)",
+            ],
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: "bottom",
+          },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+          },
+        },
+      },
+    });
+  });
+</script>
+{% endblock %}

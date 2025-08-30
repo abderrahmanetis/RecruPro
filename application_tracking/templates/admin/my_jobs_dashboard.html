@@ -1,0 +1,341 @@
+{% extends 'admin/base_site.html' %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.813rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        min-width: auto;
+        border: none;
+    }
+
+    .view-applicants-btn {
+        background-color: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .view-applicants-btn:hover {
+        background-color: #1976d2;
+        color: white;
+    }
+
+    .view-job-btn {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .view-job-btn:hover {
+        background-color: #2e7d32;
+        color: white;
+    }
+
+    .edit-btn {
+        background-color: #fff3e0;
+        color: #f57c00;
+    }
+
+    .edit-btn:hover {
+        background-color: #f57c00;
+        color: white;
+    }
+
+    .delete-btn {
+        background-color: #ffebee;
+        color: #d32f2f;
+    }
+
+    .delete-btn:hover {
+        background-color: #d32f2f;
+        color: white;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .table td {
+        vertical-align: middle;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    @media (max-width: 992px) {
+        .action-buttons {
+            gap: 0.3rem;
+        }
+        
+        .action-btn {
+            padding: 0.35rem 0.6rem;
+            font-size: 0.75rem;
+        }
+    }
+
+    .content-header {
+        padding: 15px 0.5rem;
+    }
+
+    .content {
+        padding: 0 0.5rem;
+    }
+
+    .card {
+        margin-bottom: 1rem;
+        box-shadow: 0 0 1px rgba(0,0,0,.125), 0 1px 3px rgba(0,0,0,.2);
+        margin-top: 0.5rem;
+    }
+
+    .card-header {
+        background-color: transparent;
+        border-bottom: 1px solid rgba(0,0,0,.125);
+        padding: 0.75rem 1.25rem;
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .card-body {
+        padding: 0;
+    }
+
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table th {
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.25em 0.4em;
+        font-size: 75%;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 0.25rem;
+    }
+
+    .badge-success {
+        color: #fff;
+        background-color: #28a745;
+    }
+
+    .badge-danger {
+        color: #fff;
+        background-color: #dc3545;
+    }
+
+    .pagination {
+        display: flex;
+        padding-left: 0;
+        list-style: none;
+        border-radius: 0.25rem;
+        justify-content: center;
+    }
+
+    .page-link {
+        position: relative;
+        display: block;
+        padding: 0.5rem 0.75rem;
+        margin-left: -1px;
+        line-height: 1.25;
+        color: #007bff;
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+    }
+
+    .page-item.active .page-link {
+        z-index: 3;
+        color: #fff;
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .page-item.disabled .page-link {
+        color: #6c757d;
+        pointer-events: none;
+        cursor: auto;
+        background-color: #fff;
+        border-color: #dee2e6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Mes Offres</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Liste des offres d'emploi</h3>
+                <div class="card-tools">
+                    <a href="{% url 'create_advert' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Créer une nouvelle offre
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Titre du poste</th>
+                                <th style="width: 20%;">Entreprise</th>
+                                <th style="width: 12%;">Date de publication</th>
+                                <th style="width: 12%;">Date limite</th>
+                                <th style="width: 8%;">Statut</th>
+                                <th style="width: 8%;">Total</th>
+                                <th style="width: 15%;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if my_jobs %}
+                            {% for job in my_jobs %}
+                            <tr>
+                                <td>
+                                    <div class="text-truncate" title="{{ job.title }}">
+                                        {{ job.title }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-truncate" title="{{ job.company_name }}">
+                                        {{ job.company_name }}
+                                    </div>
+                                </td>
+                                <td>{{ job.created_at|date:"d/m/Y" }}</td>
+                                <td>{{ job.deadline|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if job.deadline >= current_date %}
+                                    <span class="badge badge-success">Ouvert</span>
+                                    {% else %}
+                                    <span class="badge badge-danger">Fermé</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">{{ job.total_applicants }}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="{% url 'advert_applications' job.id %}" class="btn action-btn view-applicants-btn">
+                                            <i class="fas fa-users me-1"></i>
+                                            <span>Voir</span>
+                                        </a>
+                                        <a href="{% url 'job_advert' job.id %}" class="btn action-btn view-job-btn">
+                                            <i class="fas fa-eye me-1"></i>
+                                            <span>Détails</span>
+                                        </a>
+                                        <a href="{% url 'update_advert' job.id %}" class="btn action-btn edit-btn">
+                                            <i class="fas fa-edit me-1"></i>
+                                            <span>Modifier</span>
+                                        </a>
+                                        <form method='POST' action="{% url 'delete_advert' job.id %}" style="display: contents;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn action-btn delete-btn" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette offre ?')">
+                                                <i class="fas fa-trash me-1"></i>
+                                                <span>Supprimer</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center p-5">
+                                    <div class="py-4">
+                                        <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                                        <h5 class="text-muted mb-3">Aucune offre d'emploi trouvée</h5>
+                                        <a href="{% url 'create_advert' %}" class="btn btn-primary">
+                                            <i class="fas fa-plus me-2"></i>Créer une nouvelle offre
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% if my_jobs %}
+        <div class="card">
+            <div class="card-body py-3">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if my_jobs.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ my_jobs.previous_page_number }}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                <i class="fas fa-chevron-left"></i>
+                            </span>
+                        </li>
+                        {% endif %}
+
+                        <li class="page-item active">
+                            <span class="page-link px-3">
+                                Page {{ my_jobs.number }} sur {{ my_jobs.paginator.num_pages }}
+                            </span>
+                        </li>
+
+                        {% if my_jobs.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ my_jobs.next_page_number }}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                <i class="fas fa-chevron-right"></i>
+                            </span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

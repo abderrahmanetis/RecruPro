@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+
+{% block title %} Portail Emploi | {% endblock %}
+
+{% block content %}
+
+{% include 'header.html' %}
+
+<div class="search-container">
+    <form action="{% url 'search' %}" method="GET" class="search-box">
+        <input type="text" name="keyword" placeholder="titre, entreprise, description, compétences">
+        <input type="text" name="location" placeholder="localisation">
+        <button type="submit">Rechercher</button>
+    </form>
+</div>
+
+<section class="job-list">
+   
+        {% for advert in job_adverts %}
+            <div class="job-card">
+                <h3>{{advert.title}}</h3>
+                <p><strong>Entreprise :</strong> {{advert.company_name}}</p>
+                <p><strong>Type :</strong> {{advert.job_type}}</p>
+                <p><strong>Publié le :</strong> {{advert.created_at | naturalday | title}}</p>
+                <p><strong>Compétences :</strong>{{advert.skills|truncatechars:14}}</p>
+                <a class="small-btn"  href="{% url 'job_advert' advert.id %}">Voir les détails</a>
+
+            </div>
+
+        {% empty %}
+            <div>
+                <p>Aucune offre disponible</p>
+            </div>
+            
+        {% endfor %}
+</section>
+
+<section>
+    <div class="pagination d-flex justify-content-center">
+        <div class="step-links">
+            {% if job_adverts.has_previous %}
+                <a class="pagination-link" href="?page={{ job_adverts.previous_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}">« Précédent</a>
+            {% else %}
+                <span class="pagination-disabled">« Précédent</span>
+            {% endif %}
+    
+            <span class="pagination-current mx-3">
+                Page {{ job_adverts.number }} sur {{ job_adverts.paginator.num_pages }}
+            </span>
+    
+            {% if job_adverts.has_next %}
+                <a class="pagination-link" href="?page={{ job_adverts.next_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}">Suivant »</a>
+            {% else %}
+                <span class="pagination-disabled">Suivant »</span>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}

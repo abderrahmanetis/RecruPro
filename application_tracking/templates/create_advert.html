@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if btn_text == 'Update advert' %}Modifier l'offre{% else %}Créer une nouvelle offre{% endif %}{% endblock %}
+
+{% block content %}
+
+{% include 'header.html' %}
+
+<section class="detail-page">
+  <div class="detail-container container">
+    <div class="job-detail">
+      <h2>{% if btn_text == 'Update advert' %}Modifier l'offre{% else %}Créer une offre{% endif %}</h2>
+      
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="POST" enctype="multipart/form-data" class="create-edit-form">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="{{ job_advert_form.title.id_for_label }}">Titre de l'offre :</label>
+          {{ job_advert_form.title }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ job_advert_form.company_name.id_for_label }}">Nom de l'entreprise :</label>
+          {{ job_advert_form.company_name }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ job_advert_form.employment_type.id_for_label }}">Type de contrat :</label>
+          {{ job_advert_form.employment_type }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ job_advert_form.job_type.id_for_label }}">Type de poste :</label>
+          {{ job_advert_form.job_type }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ job_advert_form.experience_level.id_for_label }}">Niveau d'expérience :</label>
+          {{ job_advert_form.experience_level }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ job_advert_form.location.id_for_label }}">Localisation :</label>
+          {{ job_advert_form.location }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ job_advert_form.description.id_for_label }}">Description du poste :</label>
+          {{ job_advert_form.description }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ job_advert_form.skills.id_for_label }}">Compétences requises :</label>
+          {{ job_advert_form.skills }}
+        </div>
+        
+        <div class="form-group">
+          <label for="{{ job_advert_form.deadline.id_for_label }}">Date limite :</label>
+          {{ job_advert_form.deadline }}
+        </div>
+        
+        <div class="form-group checkbox-group">
+          <label for="{{ job_advert_form.is_published.id_for_label }}">
+            {{ job_advert_form.is_published }}
+            Publier l'offre
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          {% if btn_text == 'Update advert' %}
+          <i class="fas fa-edit"></i>
+          Modifier l'offre
+          {% else %}
+          <i class="fas fa-plus"></i>
+          Créer une offre
+          {% endif %}
+        </button>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.create-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-group label {
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+  outline: none;
+}
+
+.form-group textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.checkbox-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  cursor: pointer;
+}
+
+.messages {
+  margin-bottom: 1.5rem;
+}
+
+.alert {
+  padding: 1rem;
+  border-radius: var(--border-radius);
+  margin-bottom: 1rem;
+}
+
+.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.alert-warning {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+}
+</style>
+{% endblock %}

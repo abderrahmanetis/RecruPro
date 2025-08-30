@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Mes Offres Favorites{% endblock %}
+
+{% block content %}
+{% include 'header.html' %}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Mes Offres Favorites</h2>
+    
+    {% if favorite_jobs %}
+        <div class="row">
+            {% for job in favorite_jobs %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ job.title }}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">{{ job.company_name }}</h6>
+                            
+                            <p class="card-text">
+                                <i class="fas fa-map-marker-alt"></i> {{ job.location|default:"Non spécifié" }}<br>
+                                <i class="fas fa-briefcase"></i> {{ job.job_type }}<br>
+                                <i class="fas fa-clock"></i> Ajouté {{ job.created_at|naturaltime }}
+                            </p>
+                            
+                            <div class="skills-tags">
+                                {% for skill in job.skills.split|slice:":3" %}
+                                    <span class="badge bg-light text-dark">{{ skill|strip }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="{% url 'job_advert' job.id %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-eye"></i> Voir détails
+                                </a>
+                                <form method="POST" action="{% url 'toggle_favorite' job.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-heart-broken"></i> Retirer
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        {% if favorite_jobs.has_other_pages %}
+            <nav aria-label="Navigation des pages" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if favorite_jobs.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ favorite_jobs.previous_page_number }}">Précédent</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in favorite_jobs.paginator.page_range %}
+                        <li class="page-item {% if favorite_jobs.number == num %}active{% endif %}">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endfor %}
+                    
+                    {% if favorite_jobs.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ favorite_jobs.next_page_number }}">Suivant</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-heart-broken fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">Vous n'avez pas encore d'offres favorites</h4>
+            <p class="text-muted">Parcourez les offres d'emploi et ajoutez-les à vos favoris pour les retrouver ici</p>
+            <a href="{% url 'home' %}" class="btn btn-primary mt-3">
+                <i class="fas fa-search"></i> Parcourir les offres
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

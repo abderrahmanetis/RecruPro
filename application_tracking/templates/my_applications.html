@@ -1,0 +1,60 @@
+{% extends 'base.html' %} {% block extra_css %}
+<link rel="stylesheet" href="/static/application_buttons.css" />
+{% endblock %} {% block content %} {% include 'header.html' %}
+<div class="container py-5">
+  <h1 class="mb-4">Mes Candidatures</h1>
+
+  {% if applications %}
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Offre d'emploi</th>
+          <th>Entreprise</th>
+          <th>Date de candidature</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for application in applications %}
+        <tr>
+          <td>{{ application.job_advert.title }}</td>
+          <td>{{ application.job_advert.company_name }}</td>
+          <td>{{ application.created_at|date:"d/m/Y" }}</td>
+          <td>
+            <span
+              class="badge {% if application.status == 'APPLIED' %}bg-warning {% elif application.status == 'ACCEPTED' %}bg-success {% elif application.status == 'REJECTED' %}bg-danger {% elif application.status == 'INTERVIEW' %}bg-info {% endif %}"
+            >
+              {{ application.get_status_display }}
+            </span>
+          </td>
+          <td>
+            <a
+              href="{% url 'view_application' application.id %}"
+              class="small-btn view-btn"
+              >Voir</a
+            >
+            {% if application.status == 'APPLIED' %}
+            <a
+              href="{% url 'edit_application' application.id %}"
+              class="small-btn edit-btn"
+              >Modifier</a
+            >
+            {% else %}
+            <span class="disabled-btn">Modifier</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Vous n'avez pas encore postulé à des offres d'emploi.</p>
+    <a href="{% url 'home' %}" class="btn">Parcourir les offres</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

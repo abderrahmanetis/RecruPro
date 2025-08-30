@@ -1,0 +1,50 @@
+{% extends 'base.html' %} {% block title %}Modifier ma candidature{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/edit_application.css" />
+{% endblock %} {% block content %} {% include 'header.html' %}
+
+<section class="container">
+  <h2>Modifier ma candidature</h2>
+
+  <div class="job-details">
+    <h3>{{ application.job_advert.title }}</h3>
+    <p>
+      <strong>Entreprise :</strong> {{ application.job_advert.company_name }}
+    </p>
+  </div>
+
+  <div class="form-container">
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="id_name">Nom complet</label>
+        {{ form.name }}
+      </div>
+
+      <div class="form-group">
+        <label for="id_email">Adresse email</label>
+        {{ form.email }}
+      </div>
+
+      <div class="form-group">
+        <label for="id_portfolio_url">Lien du portfolio</label>
+        {{ form.portfolio_url }}
+      </div>
+
+      <div class="form-group">
+        <label for="id_cv">CV (format PDF)</label>
+        {% if application.cv %}
+        <p>CV actuel : {{ application.cv.name }}</p>
+        {% endif %} {{ form.cv }}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn">Mettre à jour ma candidature</button>
+        <a href="{% url 'my_applications' %}" class="btn-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% endblock %}
